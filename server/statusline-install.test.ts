@@ -46,6 +46,8 @@ function draw(payload: string, configDir?: string) {
   return result.stdout.toString();
 }
 const settingsCommand = (configDir?: string): string => readSettings(configDir).statusLine.command;
+const helper = () => join(own(), "statusline-capture.ts");
+const installRecord = () => join(own(), "install.json");
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), "ovis-statusline-install-"));
   mkdirSync(join(home, ".claude"));
@@ -55,6 +57,55 @@ beforeEach(() => {
 afterEach(() => rmSync(home, { recursive: true, force: true }));
 
 describe("status-line switch and capture", () => {
+  it("refreshes a marked helper and its Bun path even when capture is already on", () => {
+    const oldBun = join(home, "old bun");
+    installStatusline({ home, bunPath: oldBun });
+    const installed = readFileSync(settings(), "utf8");
+    const script = readFileSync(helper(), "utf8");
+    writeFileSync(helper(), script.slice(0, script.indexOf("\n") + 1));
+    install();
+    expect(readFileSync(settings(), "utf8")).toBe(installed);
+    expect(readFileSync(tee(), "utf8")).not.toContain(oldBun);
+    const input = JSON.stringify({ rate_limits: { five_hour: { used_percentage: 42 } } });
+    expect(draw(input)).toBe(input);
+    expect(readStatusline(home)?.fiveHour?.usedPercent).toBe(42);
+  });
+
+  it("refreshes a marked install without touching settings.json, and removal still restores it", () => {
+    const original = readFileSync(settings(), "utf8");
+    install();
+    const edited = readFileSync(settings(), "utf8").replace('"dark"', '"light"');
+    writeFileSync(settings(), edited);
+    const script = readFileSync(helper(), "utf8");
+    writeFileSync(helper(), script.slice(0, script.indexOf("\n") + 1));
+    expect(run([]).stdout).toStartWith("refreshed");
+    expect(readFileSync(helper(), "utf8")).toBe(script);
+    expect(readFileSync(settings(), "utf8")).toBe(edited);
+    expect(run([]).stdout).toStartWith("already installed");
+    install("--remove");
+    expect(readFileSync(settings(), "utf8")).toBe(original.replace('"dark"', '"light"'));
+  });
+
+  it("refuses an unmarked helper or record, or a mismatched undo record, in an active install", () => {
+    install();
+    const before = readFileSync(settings(), "utf8");
+    const record = readFileSync(installRecord(), "utf8");
+    const script = readFileSync(helper(), "utf8");
+    const { generatedBy: _generatedBy, ...unmarked } = JSON.parse(record);
+    for (const [saved, code] of [
+      [record, script.slice(script.indexOf("\n") + 1)],
+      [`${JSON.stringify(unmarked, null, 2)}\n`, script],
+      [record.replace('"statusLine":', '"other":'), script],
+    ] as const) {
+      writeFileSync(installRecord(), saved);
+      writeFileSync(helper(), code);
+      expect(run([]).exitCode).toBe(1);
+      expect(readFileSync(settings(), "utf8")).toBe(before);
+      expect(readFileSync(installRecord(), "utf8")).toBe(saved);
+      expect(readFileSync(helper(), "utf8")).toBe(code);
+    }
+  });
+
   it("wraps the tilde command from HOME and forwards the original payload unchanged", () => {
     install();
     writeFileSync(join(home, ".claude.json"), JSON.stringify({ oauthAccount: { accountUuid: "default-account" } }));
