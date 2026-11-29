@@ -204,6 +204,7 @@ const BASE: Record<string, string> = {
   "Choosing this PC's Ovis server over SSH requires Linux or macOS": "SSH でこの PC の Ovis サーバーを選ぶには Linux または macOS が必要です",
   "Browse files": "ファイルを参照",
   "Copy link": "リンクをコピー",
+  "Open task {id}": "タスク {id} を開く",
   "Find…": "検索…",
   "Pane and tab…": "ペインとタブ…",
   "Goal: {objective}": "目標: {objective}",
