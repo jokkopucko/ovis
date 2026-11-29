@@ -206,6 +206,7 @@ const BASE: Record<string, string> = {
   "Choosing this PC's Ovis server over SSH requires Linux or macOS": "通过 SSH 选择此 PC 的 Ovis 服务器需要 Linux 或 macOS",
   "Browse files": "浏览文件",
   "Copy link": "复制链接",
+  "Open task {id}": "打开任务 {id}",
   "Find…": "查找…",
   "Pane and tab…": "窗格和标签页…",
   "Goal: {objective}": "目标：{objective}",
