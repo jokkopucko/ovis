@@ -7,7 +7,7 @@ import type { ProviderUsage, UsageCredits, UsageWindow } from "../../shared/prot
 import { useT, type Translate } from "../lib/i18n.ts";
 import { useSettings, type UsageCount, type UsageGlance } from "../lib/settings.ts";
 import { usePhoneSheetBack } from "../lib/sheetHistory.ts";
-import { canSignInAgain, creditsText, formatPercent, formatResetIn, glanceWindow, HIGH_PERCENT, meterPercent, meterText, orderProviders, PROVIDER_MARK, PROVIDER_NAME, recordedNote, usageName, useStatuslineSwitch, useUsage, windowLabel } from "../lib/usage.ts";
+import { canSignInAgain, creditsText, formatPercent, formatResetIn, glanceWindow, HIGH_PERCENT, meterPercent, meterText, orderProviders, PROVIDER_MARK, PROVIDER_NAME, recordedNote, usageName, useStatuslineSwitch, useUsage, weeklyPercentPerDay, windowLabel } from "../lib/usage.ts";
 import { AgentMark } from "./AgentMark.tsx";
 import { UsageSignInAgain } from "./UsageLocalLogin.tsx";
 import { UsageSignInDialog } from "./UsageSignInDialog.tsx";
@@ -93,12 +93,16 @@ function Provider({ usage, now, count, onLocalLogin, onFollow, watching }: { usa
       {usage.windows.map((window, index) => {
         const reset = formatResetIn(window.resets_at, now);
         const value = meterPercent(window, count);
+        const label = windowLabel(window);
+        const perDay = weeklyPercentPerDay(window, now);
         return (
           <div key={index} className={`usage-row${level(window)}`}>
-            <span className="usage-row-label">{windowLabel(window)}</span>
+            <span className={`usage-row-label${perDay === null ? "" : " usage-row-label-wrap"}`}>
+              {perDay === null ? label : t("{limit} ({percent}/day)", { limit: label, percent: formatPercent(perDay) })}
+            </span>
             {reset && <span className="usage-row-reset">{t("Resets in {time}", { time: reset })}</span>}
             <span className="usage-row-value">{meterText(window, count)}</span>
-            <span className="usage-bar" role="meter" aria-label={windowLabel(window)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={meterText(window, count)}>
+            <span className="usage-bar" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={meterText(window, count)}>
               <span style={{ width: value > 0 ? `max(4px, ${value}%)` : 0 }} />
             </span>
           </div>

@@ -220,6 +220,11 @@
   white-space: nowrap;
 }
 
+.usage-row-label-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .usage-row-reset {
   color: var(--text-dim);
   white-space: nowrap;
