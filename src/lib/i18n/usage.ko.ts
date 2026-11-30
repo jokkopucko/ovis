@@ -6,6 +6,7 @@
  * Register and fixed terms follow ../i18n.ko.ts; a key another feature also uses goes there.
  */
 export const USAGE_KO: Record<string, string> = {
+  "{limit} ({percent}/day)": "{limit} (하루 {percent})",
   "Remove {name}?": "{name} 계정을 제거할까요?",
   "Remove this account from Ovis? Its CLI sign-in and credentials stay on this PC, and Restore under Removed from Ovis brings it back.": "Ovis에서 이 계정을 제거할까요? CLI 로그인과 인증 정보는 이 PC에 그대로 남고, \"Ovis에서 제거됨\"의 복원으로 되돌릴 수 있습니다.",
   "Remove this account from Ovis? {tool} keeps its record of it, and Restore under Removed from Ovis brings it back.": "Ovis에서 이 계정을 제거할까요? {tool}의 기록은 그대로 남고, \"Ovis에서 제거됨\"의 복원으로 되돌릴 수 있습니다.",

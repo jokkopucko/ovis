@@ -167,6 +167,13 @@ export function meterPercent(window: UsageWindow, count: UsageCount): number {
   return count === "left" ? Math.round((100 - window.used_percent) * 10) / 10 : window.used_percent;
 }
 
+export function weeklyPercentPerDay(window: UsageWindow, now: number): number | null {
+  if (window.kind !== "week" || window.resets_at === null) return null;
+  const days = (Date.parse(window.resets_at) - now) / 86_400_000;
+  if (!Number.isFinite(days) || days <= 0) return null;
+  return (100 - window.used_percent) / Math.max(1, days);
+}
+
 export function meterText(window: UsageWindow, count: UsageCount): string {
   const value = formatPercent(meterPercent(window, count));
   return count === "left" ? t("{percent} left", { percent: value }) : value;

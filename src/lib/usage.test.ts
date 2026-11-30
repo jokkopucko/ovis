@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import type { ProviderUsage, UsageWindow } from "../../shared/protocol.ts";
-import { agedReport, canSignInAgain, composerUsage, creditsText, formatPercent, formatResetIn, glanceWindow, goneBy, heldReport, isCurrent, isSignIn, meterPercent, meterText, moveInOrder, orderProviders, planForPane, providerForAgent, recordedBy, recordedNote, statusWindows, tightestWindow, usageName, windowLabel, type DeviceTime, type HeldReport } from "./usage.ts";
+import { agedReport, canSignInAgain, composerUsage, creditsText, formatPercent, formatResetIn, glanceWindow, goneBy, heldReport, isCurrent, isSignIn, meterPercent, meterText, moveInOrder, orderProviders, planForPane, providerForAgent, recordedBy, recordedNote, statusWindows, tightestWindow, usageName, weeklyPercentPerDay, windowLabel, type DeviceTime, type HeldReport } from "./usage.ts";
 
 const NOW = Date.parse("2026-09-29T12:00:00Z");
 const window = (used_percent: number, kind: UsageWindow["kind"] = "week", scope: string | null = null): UsageWindow => ({ kind, scope, used_percent, resets_at: null, starts_at: null });
@@ -9,6 +9,20 @@ const provider = (id: ProviderUsage["id"], windows: UsageWindow[], account: stri
 });
 
 describe("usage meters", () => {
+  it("spreads the weekly share left until reset, using at least one day", () => {
+    const weekly = { ...window(70), resets_at: "2026-10-01T14:00:00Z" };
+    expect(weeklyPercentPerDay(weekly, NOW)).toBeCloseTo(14.4);
+    expect(weeklyPercentPerDay(weekly, Date.parse("2026-10-01T12:00:00Z"))).toBe(30);
+    expect(weeklyPercentPerDay({ ...weekly, used_percent: 100 }, NOW)).toBe(0);
+  });
+
+  it("omits the daily estimate without a future weekly reset", () => {
+    expect(weeklyPercentPerDay(window(70), NOW)).toBeNull();
+    expect(weeklyPercentPerDay({ ...window(70), resets_at: "unknown" }, NOW)).toBeNull();
+    expect(weeklyPercentPerDay({ ...window(70), resets_at: "2026-09-29T12:00:00Z" }, NOW)).toBeNull();
+    expect(weeklyPercentPerDay({ ...window(70, "session"), resets_at: "2026-09-29T14:00:00Z" }, NOW)).toBeNull();
+  });
+
   it("says credits as the provider counts them: money in its currency, Codex's in whole credits", () => {
     expect(creditsText({ kind: "spend", currency: "EUR", used: 12.19, limit: 15.39, used_percent: 79.2 })).toBe("€12.19 / €15.39");
     expect(creditsText({ kind: "spend", currency: "JPY", used: 830, limit: null, used_percent: null })).toBe("¥830 spent");
