@@ -318,4 +318,7 @@ export const COMPOSER_JA: Record<string, string> = {
   "Attached {lines} lines ({chars} chars) as {name}.": "{lines} 行（{chars} 文字）を {name} として添付しました。",
   "Paste as text": "テキストとして貼り付け",
   "Attached 1 line ({chars} chars) as {name}.": "1 行（{chars} 文字）を {name} として添付しました。",
+  "Close tab?": "タブを閉じますか？",
+  "The agent first checks for open work and questions. It closes the tab only when nothing is left.": "エージェントはまず、残っている作業と質問を確認します。何も残っていないときだけタブを閉じます。",
+  "Nothing was sent: the message box is not empty.": "何も送信されませんでした: 入力欄が空ではありません。",
 };

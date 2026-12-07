@@ -318,4 +318,7 @@ export const COMPOSER_ZH: Record<string, string> = {
   "Attached {lines} lines ({chars} chars) as {name}.": "已将 {lines} 行（{chars} 个字符）作为 {name} 附加。",
   "Paste as text": "改为粘贴文本",
   "Attached 1 line ({chars} chars) as {name}.": "已将 1 行（{chars} 个字符）作为 {name} 附加。",
+  "Close tab?": "关闭标签页？",
+  "The agent first checks for open work and questions. It closes the tab only when nothing is left.": "智能体会先检查未完成的工作和问题，只有在没有剩余内容时才关闭标签页。",
+  "Nothing was sent: the message box is not empty.": "未发送任何内容：输入框不为空。",
 };
