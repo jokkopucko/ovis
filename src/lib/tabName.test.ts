@@ -70,6 +70,32 @@ describe("tab names", () => {
       expect(autoTabLabel(tab, [pane({ label: "/api" })], "local", labels)).toBe("/api");
     });
 
+    it("uses the same conversation name for Codex and Claude without opening Chat", () => {
+      const name = "Compare a | b outputs";
+      const claude = autoTabLabel(tab, [pane({ agent: "claude", terminal_title_stripped: `✳ ${name}` })], "local", {});
+      expect(claude).toBe(name);
+      for (const title of [
+        `01a251d3-0277-7d10-8756-5fd59... | ${name} | app`,
+        `⠹ 01a251d3-0277-7d10-8756-5fd59990534c | app | ${name}`,
+        `[ . ] Action Required | 01a251d3-0277-7d10-8756-5fd59... | ${name} | app`,
+      ]) {
+        expect(autoTabLabel(tab, [pane({ terminal_title: title })], "local", {})).toBe(claude);
+      }
+    });
+
+    it("falls back when Codex has a thread ID but no conversation name", () => {
+      for (const title of [
+        "01a251d3-0277-7d10-8756-5fd59... | app",
+        "01a251d3-0277-7d10-8756-5fd59...",
+        "[ . ] Action Required | 01a251d3-0277-7d10-8756-5fd59... | app",
+      ]) {
+        const codex = pane({ terminal_title_stripped: title });
+        expect(autoTabLabel(tab, [codex], "local", labels)).toBe("Fix the login redirect…");
+        expect(autoTabLabel(tab, [codex], "local", {})).toBeNull();
+        expect(autoTabLabel({ ...tab, label: "Payments" }, [codex], "local", labels)).toBeNull();
+      }
+    });
+
     it("leaves the first message's label where the agent's title only says which agent runs where", () => {
       for (const [agent, title] of [["claude", "\u2733 Claude Code"], ["codex", "codex"], ["codex", "codex --yolo"], ["codex", " | app"], ["omp", "\u03c0 \u280b app"], ["codex", "/Users/me/app"], ["codex", "/Users/me/other"], ["codex", "~/app"], ["claude", "claude --resume 3f2a"], ["codex", "codex resume 12345"], ["hermes", "/usr/local/bin/hermes chat"], ["opencode", "opencode run --model gpt"], ["codex", "\u280b"], ["codex", null], ["codex", "node"], ["claude", "zsh"]] as const) {
         expect(autoTabLabel(tab, [pane({ agent, terminal_title_stripped: title })], "local", labels)).toBe("Fix the login redirect\u2026");
