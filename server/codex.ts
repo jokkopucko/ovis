@@ -6,6 +6,7 @@ import { homedir } from "node:os";
 import nodePath, { isAbsolute, join, type PlatformPath } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseMarkdown, shownText, type InlineNode } from "../shared/markdown.ts";
+import { CODEX_TITLE_ID } from "../shared/pane-title.ts";
 import type { ConversationPart, ConversationTurn, HerdrPane } from "../shared/protocol.ts";
 import { patchFiles, patchText } from "../shared/patch.ts";
 import { processStartedAt, processStartLowerBound, processStartUpperBound } from "./process-start.ts";
@@ -2042,9 +2043,6 @@ export function matchCodexFirstExchange(
   return match.candidate.path;
 }
 
-/** Codex's thread-id title item as 0.163.0 shows it: the whole id, or its first 29 characters and "...". */
-const TITLE_ID = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-(?:[0-9a-f]{12}|[0-9a-f]{5}\.\.\.))$/i;
-
 /**
  * The thread id, or the start of one, that Codex's opt-in `thread-id` title item ("Current thread
  * identifier", [tui].terminal_title) shows in a Codex TUI's terminal title as herdr reports it. Codex
@@ -2053,7 +2051,7 @@ const TITLE_ID = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-(?:[0-9a-f]{
  */
 export function titledThread(title: string | null | undefined): string | null {
   const ids = (title ?? "").split(" | ").flatMap((item, index) =>
-    TITLE_ID.exec((index === 0 ? item.replace(/^[\u2800-\u28ff]\s+/, "") : item).trim())?.[1] ?? []);
+    CODEX_TITLE_ID.exec((index === 0 ? item.replace(/^[\u2800-\u28ff]\s+/, "") : item).trim())?.[1] ?? []);
   return ids.length === 1 ? ids[0]!.toLowerCase().replace(/\.\.\.$/, "") : null;
 }
 

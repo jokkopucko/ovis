@@ -1,6 +1,7 @@
 import { paneTitle } from "../../shared/notify-policy.ts";
+import { CODEX_TITLE_ID } from "../../shared/pane-title.ts";
 import type { HerdrTab, PaneInfo } from "../../shared/protocol.ts";
-import { folderName, shortPathTitle, stripPaneChrome } from "./paneName.ts";
+import { codexThreadTitle, folderName, shortPathTitle, stripPaneChrome } from "./paneName.ts";
 import { pasteFolder } from "./pasteFolders.ts";
 import { attachmentTabLabel, shortTabLabel, tabLabelKey } from "./tabLabels.ts";
 
@@ -33,17 +34,32 @@ function commandLine(text: string, kind: string): boolean {
  */
 const CONVERSATION_TITLES: ReadonlySet<string> = new Set(["codex", "claude"]);
 
+function tabConversationTitle(title: string, agent: string, folders: readonly string[]): string {
+  if (agent !== "codex") return stripPaneChrome(title, agent);
+
+  const bare = stripPaneChrome(title, agent, true);
+  const [first, ...items] = bare.trim().replace(/^(?:[\u2800-\u28ff]\s+|\[ \. \] Action Required \| )/, "").split(" | ");
+  if (!CODEX_TITLE_ID.test(first ?? "")) return codexThreadTitle(bare);
+
+  // With thread-id enabled, project-name can appear before or after thread-name.
+  if (folders.includes(items.at(-1) ?? "")) return items.slice(0, -1).join(" | ");
+  if (folders.includes(items[0] ?? "")) return items.slice(1).join(" | ");
+  return codexThreadTitle(items.join(" | "));
+}
+
 export function agentPaneName(pane: Partial<TabPane>, uploadFolder?: string): string | null {
   if (!pane.agent) return null;
   const label = pane.label?.trim();
   if (label) return label;
   const agent = words(pane.agent);
-  const said = new Set([...agent, ...words(pane.display_agent), ...[pane.cwd, pane.foreground_cwd].flatMap((path) => path ? words(folderName(path)) : [])]);
+  const folders = [pane.cwd, pane.foreground_cwd].flatMap((path) => path ? [folderName(path)] : []);
+  const said = new Set([...agent, ...words(pane.display_agent), ...folders.flatMap(words)]);
   const generic = (named: readonly string[]): boolean => named.every((word) => said.has(word) || (word === "code" && named.some((other) => agent.includes(other))));
   // herdr-core reports the terminal title as the pane's title too: that one is a terminal title
   const reported = pane.title === pane.terminal_title || pane.title === pane.terminal_title_stripped ? null : pane.title;
-  for (const title of [reported, CONVERSATION_TITLES.has(pane.agent) ? paneTitle({ ...pane, pane_id: "" }) : null]) {
-    const bare = stripPaneChrome(title ?? "", pane.agent).trim();
+  const terminal = CONVERSATION_TITLES.has(pane.agent) ? tabConversationTitle(paneTitle({ ...pane, pane_id: "" }), pane.agent, folders) : "";
+  for (const title of [stripPaneChrome(reported ?? "", pane.agent), terminal]) {
+    const bare = title.trim();
     if (shortPathTitle(bare) !== bare) continue;
     const text = bare.replace(/^[^\p{L}\p{N}@]+/u, "");
     const named = words(text);
