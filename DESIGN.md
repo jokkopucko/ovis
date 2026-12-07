@@ -647,6 +647,7 @@ floor of `--fs-meta` holds at scale 1 and only grows with it.
   note and a page's More settings line start where the rows' content does. On a phone a stacked
   stepper ends on that edge and a row's drawing stays at the end of its name's line
   (`SettingsControls.css`).
+- The Plan limits pop-up adds an estimated share per day to weekly limits with a future reset. The label can wrap in a narrow sidebar.
 - Plan limits put the label and value on the first line in the sidebar popover and in Settings
   at 480px or narrower, then the full-width bar and reset caption. Wider Settings keeps the
   values right-aligned in a reserved numeric column.
