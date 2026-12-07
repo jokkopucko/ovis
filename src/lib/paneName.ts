@@ -1,6 +1,17 @@
-import { AGENT_CHROME, codexThreadTitle, folderName, SHELL_PREFIX, shortPathTitle, stripPaneChrome } from "../../shared/pane-title.ts";
+import { AGENT_CHROME, CODEX_TITLE_ID, codexThreadTitle, folderName, SHELL_PREFIX, shortPathTitle, stripPaneChrome } from "../../shared/pane-title.ts";
 
 export { codexThreadTitle, folderName, shortPathTitle, stripPaneChrome };
+
+export function codexTitleWithoutThreadId(title: string, folders: readonly string[]): string | null {
+  const bare = stripPaneChrome(title, "codex", true);
+  const [first, ...items] = bare.trim().replace(/^(?:[\u2800-\u28ff]\s+|\[ \. \] Action Required \| )/, "").split(" | ");
+  if (!CODEX_TITLE_ID.test(first ?? "")) return null;
+
+  // With thread-id enabled, project-name can appear before or after thread-name.
+  if (folders.includes(items.at(-1) ?? "")) return items.slice(0, -1).join(" | ");
+  if (folders.includes(items[0] ?? "")) return items.slice(1).join(" | ");
+  return codexThreadTitle(items.join(" | "));
+}
 
 export function tabTitle(title: string, agent: string | null | undefined): string {
   const rest = shortPathTitle(stripPaneChrome(title, agent));

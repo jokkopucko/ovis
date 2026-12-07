@@ -146,6 +146,25 @@ describe("AgentSidebar one-line row titles", () => {
   });
 
   const twoLines = { "ovis:settings": JSON.stringify({ sidebarRows: "two" }) };
+  test("Codex rows show the conversation name when the reported title starts with a thread ID", () => {
+    const id = "01a254ed-a551-7c50-a809-8316b...";
+    const raw = `⠼ ${id} | Review the parser | checkout-api`;
+    const rows = machine([
+      pane("w1:p1", { agent: "codex", agent_status: "working", cwd: "/src/checkout-api", terminal_title: raw }),
+      pane("w1:p2", { agent: "codex", agent_status: "working", cwd: "/src/checkout-api", title: `${id} | Guard the export | checkout-api` }),
+      pane("w1:p3", { agent: "codex", agent_status: "working", title: raw, label: "Custom pane name" }),
+      pane("w1:p4", { agent: "codex", agent_status: "working", title: id }),
+      pane("w1:p5", { agent: "codex", agent_status: "working", cwd: "/src/checkout-api", terminal_title_stripped: `${id} | Check the logs | checkout-api` }),
+    ]);
+    rows.snapshot!.agents![0]!.title = raw;
+    for (const settings of [{}, twoLines]) {
+      store(settings);
+      const html = render([rows]);
+      expect(texts(html, "agent-title")).toEqual(["Review the parser", "Guard the export", "Custom pane name", "checkout-api", "Check the logs"]);
+      expect(html).not.toContain(id);
+    }
+  });
+
   const inWorkspaces = (labels: string[], panes: HerdrPane[]): Machine => {
     const base = machine(panes);
     base.snapshot!.workspaces = labels.map((label, index) => ({ workspace_id: `w${index + 1}`, label, number: index + 1, focused: false, pane_count: 1, tab_count: 1, active_tab_id: `w${index + 1}:t1`, agent_status: "idle" }));

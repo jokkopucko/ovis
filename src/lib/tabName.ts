@@ -1,7 +1,7 @@
 import { paneTitle } from "../../shared/notify-policy.ts";
 import type { HerdrTab, PaneInfo } from "../../shared/protocol.ts";
 import { customTabLabel } from "../../shared/tab-name.ts";
-import { folderName, shortPathTitle, stripPaneChrome } from "./paneName.ts";
+import { codexTitleWithoutThreadId, folderName, shortPathTitle, stripPaneChrome } from "./paneName.ts";
 import { pasteFolder } from "./pasteFolders.ts";
 import { attachmentTabLabel, shortTabLabel, tabLabelKey } from "./tabLabels.ts";
 
@@ -32,12 +32,16 @@ export function agentPaneName(pane: Partial<TabPane>, uploadFolder?: string): st
   const label = pane.label?.trim();
   if (label) return label;
   const agent = words(pane.agent);
-  const said = new Set([...agent, ...words(pane.display_agent), ...[pane.cwd, pane.foreground_cwd].flatMap((path) => path ? words(folderName(path)) : [])]);
+  const folders = [pane.cwd, pane.foreground_cwd].flatMap((path) => path ? [folderName(path)] : []);
+  const said = new Set([...agent, ...words(pane.display_agent), ...folders.flatMap(words)]);
   const generic = (named: readonly string[]): boolean => named.every((word) => said.has(word) || (word === "code" && named.some((other) => agent.includes(other))));
   // herdr-core reports the terminal title as the pane's title too: that one is a terminal title
   const reported = pane.title === pane.terminal_title || pane.title === pane.terminal_title_stripped ? null : pane.title;
-  for (const title of [reported, CONVERSATION_TITLES.has(pane.agent) ? paneTitle({ ...pane, pane_id: "" }) : null]) {
-    const bare = stripPaneChrome(title ?? "", pane.agent).trim();
+  const rawTerminal = CONVERSATION_TITLES.has(pane.agent) ? paneTitle({ ...pane, pane_id: "" }) : "";
+  const codexTitle = pane.agent === "codex" ? codexTitleWithoutThreadId(rawTerminal, folders) : null;
+  const terminal = codexTitle ?? stripPaneChrome(rawTerminal, pane.agent);
+  for (const title of [stripPaneChrome(reported ?? "", pane.agent), terminal]) {
+    const bare = title.trim();
     if (shortPathTitle(bare) !== bare) continue;
     const text = bare.replace(/^[^\p{L}\p{N}@]+/u, "");
     const named = words(text);

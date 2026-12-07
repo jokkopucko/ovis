@@ -17,7 +17,7 @@ import { loadFoldedAgentGroups, saveFoldedAgentGroups, splitNamedGroups } from "
 import { paneMuteKey } from "../lib/paneMutes.ts";
 import { agentContext, agentTabName, paneMark, titleOnlyNamesAgent } from "../lib/sidebarAgents.ts";
 import { agentName } from "../lib/runtimeMove.ts";
-import { folderName } from "../lib/paneName.ts";
+import { codexTitleWithoutThreadId, folderName } from "../lib/paneName.ts";
 import { attachmentTabLabel, tabLabelKey } from "../lib/tabLabels.ts";
 import { customTabLabel } from "../lib/tabName.ts";
 import { useSettings } from "../lib/settings.ts";
@@ -37,7 +37,7 @@ import { useAgentOwnMenu } from "./agentOwnMenu.ts";
 import { agentTabMenuItems, agentTabMoveItems } from "./agentTabMenu.ts";
 import { moveDestinations } from "../lib/layoutTargets.ts";
 import { RowMenu, type RowMenuItem } from "./RowMenu.tsx";
-import { BackgroundBadge, compactWorktreeName, ContextBadge, displayPaneTitle, onRowContextMenu, PlanBadge, StatusBadge } from "./Sidebar.tsx";
+import { BackgroundBadge, compactWorktreeName, ContextBadge, displayPaneTitle, onRowContextMenu, paneTitle, PlanBadge, StatusBadge } from "./Sidebar.tsx";
 import "./AgentSidebar.css";
 
 interface AgentRowBodyProps {
@@ -146,8 +146,22 @@ export interface AgentSidebarProps {
   alone?: boolean;
 }
 
-function rowTitle({ pane, agent }: AgentRow["entry"]): string {
-  return pane.label?.trim() || agent?.title?.trim() || pane.title?.trim() || displayPaneTitle(pane);
+function displayedAgentTitle({ pane, canonicalAgent }: AgentRow["entry"], title: string): string {
+  if (canonicalAgent !== "codex") return title;
+  const folders = [pane.cwd, pane.foreground_cwd].flatMap((path) => path ? [folderName(path)] : []);
+  const conversation = codexTitleWithoutThreadId(title, folders);
+  return conversation === null ? title : conversation || agentName("codex");
+}
+
+function rowTitle(entry: AgentRow["entry"]): string {
+  const { pane, agent } = entry;
+  const label = pane.label?.trim();
+  if (label) return label;
+  const reported = agent?.title?.trim() || pane.title?.trim();
+  if (reported) return displayedAgentTitle(entry, reported);
+  const raw = paneTitle(pane);
+  const title = displayedAgentTitle(entry, raw);
+  return title === raw ? displayPaneTitle(pane) : title;
 }
 
 function markNames(entry: AgentRow["entry"]): string[] {
@@ -581,7 +595,8 @@ export function AgentSidebar({ machines, selectedMachineId, selectedPaneId, stat
     const stateBegan = online ? reportedSince(pane, stateGroup) ?? stateSince(stamps, machine.id, pane.pane_id, pane.terminal_id, stampState(stateGroup)) : null;
     if (!hidden && stateBegan !== null) hasVisibleAge = true;
     const since = stateBegan === null ? null : stateAge(Math.max(0, now - stateBegan));
-    const tooltip = [...new Set([pane.pane_id, title, ownTitle, agent?.title?.trim(), place, machines.length === 1 ? machine.name : null, startedBy, blocked, progress, ...tokens, markKind, name, agent?.display_agent, pane.cwd, online ? null : stateWord(machine)].filter(Boolean))].join("\n");
+    const reportedTitle = agent?.title?.trim();
+    const tooltip = [...new Set([pane.pane_id, title, ownTitle, reportedTitle ? displayedAgentTitle(entry, reportedTitle) : null, place, machines.length === 1 ? machine.name : null, startedBy, blocked, progress, ...tokens, markKind, name, agent?.display_agent, pane.cwd, online ? null : stateWord(machine)].filter(Boolean))].join("\n");
     const pinKey = sidebarPinKey(machine.id, pane.pane_id);
     const menuOpen = menu?.key === pinKey;
     const toggleMenu = (anchor: HTMLElement, point?: { x: number; y: number }, previousFocus?: HTMLElement | null): void =>

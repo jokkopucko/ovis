@@ -1,5 +1,8 @@
 const PATH_TITLE = /^(?:~(?=$|[\\/])|\/|[A-Za-z]:[\\/])/;
 
+/** Codex's thread-id title item: the whole ID, or its first 29 characters and "...". */
+export const CODEX_TITLE_ID = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-(?:[0-9a-f]{12}|[0-9a-f]{5}\.\.\.))$/i;
+
 export function shortPathTitle(title: string): string {
   const trimmed = title.trim();
   return PATH_TITLE.test(trimmed) ? folderName(trimmed) : title;
