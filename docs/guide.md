@@ -509,6 +509,8 @@ remote panes do not show this compact reference; failed or unavailable limits ar
 
 The strip beside the **Settings** gear shows the plan limits of the AI tools signed in on the PC the app's server runs on: for each account its provider's logo and one limit, what is left of its 5-hour session by default, or its week, or the share used, as chosen in Settings (red from 80% used). As many accounts show as the row has room for, the rest as `+N`; hovering the strip also names a limit near its end that a chip does not show. A plan with neither shows its limit closest to running out. Tap it for every limit (5-hour session, week, month, per model where a plan has them) and when each starts over. It is off until you turn it on in **Settings → Usage → Plan limits**: turning it on sends the sign-ins on the server's PC to each provider's usage endpoint (Antigravity's own CLI asks for its limits instead).
 
+The weekly row shows the estimated share of that limit you can use per day, such as `Weekly (14%/day)`. Ovis divides the percentage left by the time until reset. With less than a day to go, the estimate is the full share left. Ovis omits the estimate when the reset time is missing or has passed.
+
 | Provider | Sign-in it reads |
 | --- | --- |
 | Claude | Claude Code: the macOS keychain item `Claude Code-credentials`, else `~/.claude/.credentials.json`; the same for each config directory in `CLAUDE_CONFIG_DIR` or `~/.claude-*`. The email from its `.claude.json` |

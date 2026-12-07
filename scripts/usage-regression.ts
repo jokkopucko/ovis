@@ -102,6 +102,9 @@ export async function checkUsageMeters(browser: Browser, origin: string): Promis
     assert.equal(await popover.locator(".usage-account").first().textContent(), "me@example.com");
     assert.equal(await popover.locator(".usage-row.is-high").count(), 1);
     const rowText = (section: number) => popover.locator(".usage-provider").nth(section).locator(".usage-row").evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => cell.textContent).join("|")));
+    assert.match((await rowText(0))[1]!, /^Weekly \(11%\/day\)\|Resets in .*\|37% left\|$/);
+    assert.match((await rowText(1))[1]!, /^Weekly \(2%\/day\)\|Resets in .*\|9% left\|$/);
+    assert.equal((await rowText(0))[2], "Weekly · Sonnet|95% left|", "a weekly row without a reset has no estimate");
     assert.deepEqual((await rowText(0)).slice(3), ["Usage credits|$12.19 / $15.39|"]);
     assert.deepEqual((await rowText(1)).slice(2), ["Credits|1,232 credits", "Limit resets|Expires in 1d 6h|1 left"]);
     assert.equal(await popover.getByRole("meter", { name: "Usage credits", exact: true }).getAttribute("aria-valuenow"), "20.8", "the credits meter counts what is left, as the limits do");

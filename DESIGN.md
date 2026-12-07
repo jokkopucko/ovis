@@ -5968,6 +5968,7 @@ In JD's Ovis fork, the selected agent's persistent pane label supplies the task 
   launch modes of Claude Code and Codex (always shown, whatever the PC has), and **Plan limits** closes the
   page: one Plan limits row (Off, Used, Remaining), Limit shown under it while on, then Claude's
   status-line switch. Old `?settings=usage` and `?settings=integrations` links open Agents.
+- The plan limits pop-up follows Claude's Usage view by showing each weekly limit with its reset time. Ovis adds an estimated share per day in the weekly label to help compare accounts with different reset times. The label can wrap in a narrow sidebar.
 - An account row (Agents) has email/name, then its dim facts, each wrapping whole so a phone's row
   breaks between two and not inside one (`.usage-account-fact`): source (**This PC**, **Hub**, or
   **Recorded by Oh My Pi** where the numbers are that tool's record), known plan and the limit, then written
