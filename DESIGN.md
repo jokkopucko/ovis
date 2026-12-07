@@ -1134,6 +1134,10 @@ Component-level implementation details live in `src/components/` and Git history
   stream to this device) draws its dot as a `--hairline` ring of `--status-done`, with "On · updated every 5 s"
   (the poll interval) as its tooltip; a PC on the live stream draws no dot, as before.
 
+### Work Steward task link
+
+In JD's Ovis fork, the selected agent's pane label supplies the task ID for **Open task T-xxxxx** in More. The action is available on desktop and phone.
+
 ### The list switch atop the sidebar
 
 - Settings → Appearance → List switch atop the sidebar (device-only, off by default, so the sidebar stays as it
