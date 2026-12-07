@@ -42,7 +42,7 @@ test("Settings → Usage says an account's sign-in expired, and dashes a limit t
     expect(session!.classList.contains("is-over")).toBe(true);
     expect(session!.querySelector(".usage-row-value")?.textContent).toBe("—");
     expect(session!.querySelector(".usage-row-reset")?.textContent).toBe("Reset since last read");
-    expect(opus!.querySelector(".usage-row-label")?.textContent).toBe("Weekly · Opus");
+    expect(opus!.querySelector(".usage-row-label")?.textContent).toBe("Weekly · Opus (29%/day)");
     expect(opus!.querySelector(".usage-row-value")?.textContent).toBe("60% left");
     expect(opus!.querySelector(".usage-row-reset")?.getAttribute("title")).toBeTruthy();
   } finally {

@@ -7,7 +7,7 @@ import type { ProviderUsage, UsageCredits, UsageWindow } from "../../shared/prot
 import { useT, type Translate } from "../lib/i18n.ts";
 import { useSettings, type UsageCount, type UsageGlance } from "../lib/settings.ts";
 import { usePhoneSheetBack } from "../lib/sheetHistory.ts";
-import { canSignInAgain, creditsText, formatPercent, formatResetAt, formatResetIn, glanceWindow, HIGH_PERCENT, meterPercent, meterText, orderProviders, PROVIDER_MARK, PROVIDER_NAME, recordedNote, startedOver, usageName, useStatuslineSwitch, useUsage, windowLabel, type ShownUsage } from "../lib/usage.ts";
+import { canSignInAgain, creditsText, formatPercent, formatResetAt, formatResetIn, glanceWindow, HIGH_PERCENT, meterPercent, meterText, orderProviders, PROVIDER_MARK, PROVIDER_NAME, recordedNote, startedOver, usageName, useStatuslineSwitch, useUsage, weeklyPercentPerDay, windowLabel, type ShownUsage } from "../lib/usage.ts";
 import { AgentMark } from "./AgentMark.tsx";
 import { UsageSignInAgain } from "./UsageLocalLogin.tsx";
 import { UsageSignInDialog } from "./UsageSignInDialog.tsx";
@@ -105,13 +105,17 @@ export function UsageWindowRows({ usage, now, count }: { usage: ProviderUsage; n
         const reset = formatResetIn(window.resets_at, now);
         const value = shownPercent(window, count, now);
         const text = shownText(window, count, now);
+        const label = windowLabel(window);
+        const perDay = over ? null : weeklyPercentPerDay(window, now);
         return (
           <div key={index} className={`usage-row${level(window, now)}`}>
-            <span className="usage-row-label">{windowLabel(window)}</span>
+            <span className="usage-row-label">
+              {perDay === null ? label : t("{limit} ({percent}/day)", { limit: label, percent: formatPercent(perDay) })}
+            </span>
             {over ? <span className="usage-row-reset">{t("Reset since last read")}</span>
               : reset && <span className="usage-row-reset" title={formatResetAt(window.resets_at) ?? undefined}>{t("Resets in {time}", { time: reset })}</span>}
             <span className="usage-row-value">{text}</span>
-            <span className="usage-bar" role="meter" aria-label={windowLabel(window)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={text}>
+            <span className="usage-bar" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={text}>
               <span style={{ width: value > 0 ? `max(4px, ${value}%)` : 0 }} />
             </span>
           </div>
