@@ -316,4 +316,7 @@ export const COMPOSER_JA: Record<string, string> = {
   "Ask a follow-up…": "続けて質問…",
   "Send follow-up": "続けて質問を送信",
   "This side conversation was closed. Ask again with /btw.": "このサイド会話は閉じられました。/btw でもう一度質問してください。",
+  "Close tab?": "タブを閉じますか？",
+  "The agent first checks for open work and questions. It closes the tab only when nothing is left.": "エージェントはまず、残っている作業と質問を確認します。何も残っていないときだけタブを閉じます。",
+  "Nothing was sent: the message box is not empty.": "何も送信されませんでした: 入力欄が空ではありません。",
 };
