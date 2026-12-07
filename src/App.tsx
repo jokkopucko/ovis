@@ -1,7 +1,9 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bell, ChevronDown, ChevronLeft, Eye, Plus, CircleHelp, Ellipsis, FolderOpen, Globe, Inbox, Link, Menu, MessageCircle, MessageSquare, PanelLeft, PanelsTopLeft, Search, Settings as SettingsGlyph, SquareTerminal, Target, TextSearch, X } from "lucide-react";
+import { Bell, ChevronDown, ChevronLeft, Eye, Plus, CircleHelp, Ellipsis, ExternalLink, FolderOpen, Globe, Inbox, Link, Menu, MessageCircle, MessageSquare, PanelLeft, PanelsTopLeft, Search, Settings as SettingsGlyph, SquareTerminal, Target, TextSearch, X } from "lucide-react";
 
 import type { HerdrPane, PaneDirection } from "../shared/protocol.ts";
+import { taskHref } from "../shared/taskLinks.ts";
+import { openExternal } from "./lib/externalLink.ts";
 import { authenticate, createTab, declinePendingKey, movePaneBeside, moveTabToWorkspace, paneSessionKey, shareSeen, swapPaneWith } from "./lib/api.ts";
 import { openGroupItems, useGroupClosedWhenEmpty, useMoreMenu } from "./lib/moreMenu.ts";
 import { layoutActions } from "./lib/layoutActions.ts";
@@ -913,6 +915,7 @@ export function App() {
   const groupItems = openGroupItems(moreGroup?.kind ?? null, isSheetWidth, findGroup, paneGroup);
   useGroupClosedWhenEmpty(moreMenu, groupItems.length === 0);
   const inboxBack = inbox.enabled && !inbox.shown && !drawerOpen && !guideShown && !inboxWide;
+  const taskId = selectedAgent === null ? undefined : selectedPane?.label?.match(/^T-\d{5}\b/)?.[0];
   const moreItems: RowMenuItem[] = [
     // a phone's way to another PC (relay step 1): the hosted app's Add a PC, or the phone app's own screens
     // on a phone only, as the approved flow draws it: a desktop adds a PC from Settings → Devices and PCs
@@ -924,6 +927,10 @@ export function App() {
     // a narrow window's way to the agents' tabs of the PC's own browser, which a wide one shows beside the pane
     ...(serverBrowserOffered ? [{ id: "browser", label: t("Browser"), icon: Globe, run: openServerBrowserSheet }] : []),
     { id: "copy-link", label: t("Copy link"), icon: Link, run: () => void copyText(window.location.href).then((ok) => { if (ok) setHeaderNote("copied"); }) },
+    ...(taskId ? [{
+      id: "open-task", label: t("Open task {id}", { id: taskId }), icon: ExternalLink,
+      run: () => openExternal(taskHref(taskId), "link", settings.reuseExternalLinkTab),
+    }] : []),
     { id: "alerts", label: t("Alerts"), hint: bell.state, checked: bell.on, title: bell.title, icon: Bell, run: () => void bell.run() },
     ...paneMoreItems.filter((item) => !(foldFind && item.id === "search-conversation") && (!foldPane || item.id.startsWith("pane:")))
       .map((item, index) => index === 0 ? { ...item, divider: true } : item),
@@ -938,7 +945,7 @@ export function App() {
   const modeThreadItems: RowMenuItem[] = [
     ...(inboxWide ? [] : fromMore("next-waiting")), ...fromMore("find-group"), ...fromMore("find"),
     ...(foldFind ? [] : paneMoreItems.filter((item) => item.id === "search-conversation")),
-    ...fromMore("files"), ...fromMore("copy-link"),
+    ...fromMore("files"), ...fromMore("copy-link"), ...fromMore("open-task"),
     ...paneMoreItems.filter((item) => item.id === "mirror-width" || item.id === "recover-unsent"),
   ].map((item) => ({ ...item, divider: false }));
   const modeLeadItems: RowMenuItem[] = [

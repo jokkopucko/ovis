@@ -1431,6 +1431,9 @@ Alert rows of the table above from the `--droplet-*` roles in `src/styles.css`.
   palette), never the browser's own grey (3.8:1 on a dark field).
 
 ### Menu / popover (`.menu*`)
+
+In JD's Ovis fork, the selected agent's persistent pane label supplies the task ID for **Open task T-xxxxx** in More. The pane and the agent thread use the same action on desktop and phone. Codex Remote lets a completion notification open the relevant chat. Ovis follows that direct handoff in the other direction because Work Steward owns the task. [Codex Remote](https://developers.openai.com/blog/mastering-codex-remote-for-engineering)
+
 - Bordered `--radius-lg` surface with `--shadow-pop`; rows use `--control-h`, `--radius-md`, icon,
   ellipsized main label and optional hint.
 - Hover or `aria-selected` uses `--bg-hover`. Headings are dim uppercase micro labels.
