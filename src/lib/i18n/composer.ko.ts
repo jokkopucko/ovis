@@ -318,4 +318,7 @@ export const COMPOSER_KO: Record<string, string> = {
   "Attached {lines} lines ({chars} chars) as {name}.": "{lines}줄({chars}자)을 {name} 파일로 첨부했습니다.",
   "Attached 1 line ({chars} chars) as {name}.": "1줄({chars}자)을 {name} 파일로 첨부했습니다.",
   "Paste as text": "텍스트로 붙여넣기",
+  "Close tab?": "탭을 닫을까요?",
+  "The agent first checks for open work and questions. It closes the tab only when nothing is left.": "에이전트가 먼저 남은 작업과 질문을 확인합니다. 남은 것이 없을 때만 탭을 닫습니다.",
+  "Nothing was sent: the message box is not empty.": "아무것도 보내지 않았습니다: 입력란이 비어 있지 않습니다.",
 };

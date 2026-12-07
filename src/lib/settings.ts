@@ -217,6 +217,9 @@ export interface Settings {
   /** the Side conversations chip in an OMP pane's composer, listing what was asked and answered with `/btw`; off until
    *  chosen, so the composer's row stays minimal */
   composerBtw: boolean;
+  /** the skill a Close tab button in the chat's composer asks the agent to run (`close-tab`, or `jokko:close-tab` where two
+   *  plugins have one); empty: no button. Unlike the pane menu's Close tab, the agent checks for open work first */
+  composerCloseSkill: string;
   /** on a touch screen, a chip above the message box offers the prompt the agent suggests next.
    * Not `showSuggestionChip`: that key was on by default until 0.4.9 and is still stored on phones */
   suggestionChip: boolean;
@@ -293,7 +296,7 @@ type TelemetrySourceSettings = Omit<Settings,
   | "quickReplies" | "agentLocks" | "lockedAgents" | "opencodeParentEnds" | "ompHeldFiles" | "restoreReplacedServer" | "restoreLostScreen" | "agentNamedGroups" | "agentGroupNames" | "agentGroupOf" | "usageOrder" | "usageHidden" | "fileOpen" | "filesPanel" | "webLinks" | "reuseExternalLinkTab" | "builtInBrowser" | "browserBlockedSites" | "claudeLaunchMode" | "codexLaunchMode"
   | "claudeLaunchModel" | "claudeLaunchEffort" | "codexLaunchModel" | "codexLaunchEffort" | "agentBrowserTools" | "agentBrowser"
   | "agentHarnessTool" | "piApprovals" | "agentPermissions" | "agentModels"
-  | "followHerdrFocus" | "sidebarPeek" | "sidebarBackgroundWorkspaces" | "codexDrag" | "memoryNotes" | "composerArtifacts" | "composerPasteSend" | "composerAttachLongPaste" | "composerBtw" | "terminalMirrorWrap" | "sidebarFilter" | "sidebarContext" | "sidebarAgentTree" | "sidebarHideAgentsList" | "sidebarListSwitch" | "sidebarLists" | "foldHelpers" | "pcLoad"
+  | "followHerdrFocus" | "sidebarPeek" | "sidebarBackgroundWorkspaces" | "codexDrag" | "memoryNotes" | "composerArtifacts" | "composerPasteSend" | "composerAttachLongPaste" | "composerBtw" | "composerCloseSkill" | "terminalMirrorWrap" | "sidebarFilter" | "sidebarContext" | "sidebarAgentTree" | "sidebarHideAgentsList" | "sidebarListSwitch" | "sidebarLists" | "foldHelpers" | "pcLoad"
   | "expandThinking" | "foldWork" | "customThemes" | "markdownStyle" | "autoTabNames" | "voiceEngine" | "agentGroups" | "agentGroupSort" | "agentSort" | "terminalImages" | "terminalAttachButton"
   | "terminalKeyboardOnRequest" | "terminalFoldKeyBar" | "chatKeyRow" | "terminalDoubleTapPaste" | "keyBarHaptics" | "terminalSecretField" | "fileFontSize" | "fileFontBase" | "editTextFiles" | "reopenFileOnReturn" | "phoneTabs" | "workingStyle">;
 
@@ -390,6 +393,8 @@ export const SETTING_SCOPE = {
   composerPasteSend: "device",
   composerAttachLongPaste: "device",
   composerBtw: "device",
+  // a phone may want the one-tap close a desk does without
+  composerCloseSkill: "device",
   sidebarFilter: "device",
   sidebarContext: "device",
   foldHelpers: "device",
@@ -496,6 +501,7 @@ export const DEFAULT_SETTINGS: Settings = {
   composerPasteSend: false,
   composerAttachLongPaste: true,
   composerBtw: false,
+  composerCloseSkill: "",
   suggestionChip: false,
   showThinking: false,
   expandThinking: false,
@@ -641,6 +647,19 @@ function sanitizeAgentSort(raw: unknown): AgentSort {
   return { by: record["by"] === "name" ? "name" : "order", reverse: record["reverse"] === true };
 }
 
+/** The longest skill name the Close tab button setting keeps. */
+const MAX_SKILL_NAME = 128;
+
+/**
+ * The skill name the Close tab button setting holds, also while it is typed: without a leading `/`
+ * or `$` (the pane's agent decides its own trigger) and without the characters no skill name has.
+ * It is only ever compared with the pane's listed skills, never sent as typed.
+ */
+export function sanitizeCloseTabSkill(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  return raw.replace(/^\s*[/$]/, "").replace(/[^\w.:-]/g, "").slice(0, MAX_SKILL_NAME);
+}
+
 export function sanitizeSettings(raw: unknown): Settings {
   const record = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
   const { theme, darkTheme, lightTheme } = sanitizeAppearance(record);
@@ -737,6 +756,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     composerPasteSend: typeof record["composerPasteSend"] === "boolean" ? record["composerPasteSend"] : DEFAULT_SETTINGS.composerPasteSend,
     composerAttachLongPaste: typeof record["composerAttachLongPaste"] === "boolean" ? record["composerAttachLongPaste"] : DEFAULT_SETTINGS.composerAttachLongPaste,
     composerBtw: typeof record["composerBtw"] === "boolean" ? record["composerBtw"] : DEFAULT_SETTINGS.composerBtw,
+    composerCloseSkill: sanitizeCloseTabSkill(record["composerCloseSkill"]),
     suggestionChip: typeof record["suggestionChip"] === "boolean" ? record["suggestionChip"] : DEFAULT_SETTINGS.suggestionChip,
     showThinking: typeof record["showThinking"] === "boolean" ? record["showThinking"] : DEFAULT_SETTINGS.showThinking,
     expandThinking: typeof record["expandThinking"] === "boolean" ? record["expandThinking"] : DEFAULT_SETTINGS.expandThinking,

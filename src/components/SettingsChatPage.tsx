@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppWindow, AudioLines, Brain, ClipboardPaste, CornerDownLeft, FileClock, FilePen, Languages, Layers, ListCollapse, MessageSquareReply, Mic, MoveHorizontal, PanelRight, Plus, Send, Sparkles, TextCursorInput, WandSparkles, WrapText, X, type LucideIcon } from "lucide-react";
 
 import { FILE_OPEN_TARGETS } from "../lib/filePresentation.ts";
-import { CHAT_WIDTHS, DEFAULT_SETTINGS, QUICK_REPLIES_MAX, QUICK_REPLY_MAX_CHARS, DICTATION_LANGUAGES, VOICE_BUTTONS, VOICE_ENGINES, enterSendsOn, useSettings, forgetPaneViews, type DictationLanguage, type VoiceButton } from "../lib/settings.ts";
+import { CHAT_WIDTHS, DEFAULT_SETTINGS, QUICK_REPLIES_MAX, QUICK_REPLY_MAX_CHARS, DICTATION_LANGUAGES, VOICE_BUTTONS, VOICE_ENGINES, enterSendsOn, sanitizeCloseTabSkill, useSettings, forgetPaneViews, type DictationLanguage, type VoiceButton } from "../lib/settings.ts";
 import { useLocale, useT } from "../lib/i18n.ts";
 import { FilesPanelRow } from "./FilesPanelRow.tsx";
 import { SettingsBare, Segmented, SettingsFold, SettingsGroup, SettingsRow, SettingsSelect, Toggle, useTouchPhone } from "./SettingsControls.tsx";
@@ -64,6 +64,21 @@ export function ChatPage() {
         </SettingsRow>
         <SettingsRow icon={ClipboardPaste} label={t("Attach long pastes")} description={t("On this device, paste 1,500 or more characters or 25 or more lines as a text file. Paste as text puts it back in the message box.")} reset={["composerAttachLongPaste"]}>
           <Toggle label={t("Attach long pastes")} checked={settings.composerAttachLongPaste} onChange={(composerAttachLongPaste) => update({ composerAttachLongPaste })} />
+        </SettingsRow>
+        {/* this device's: the button shows only where the pane's agent lists the skill (lib/closeTabSkill.ts) */}
+        <SettingsRow icon={X} label={t("Close tab button")} description={t("A button beside Attach files asks the agent to run this skill, for example close-tab. The agent checks for open work first and then closes its tab. Empty: no button. On this device only.")} wide reset={["composerCloseSkill"]}>
+          {/* sized as the font names are: beside its label on a wide screen, under it on a phone */}
+          <input
+            className="input settings-font-input"
+            value={settings.composerCloseSkill}
+            placeholder="close-tab"
+            aria-label={t("Close tab button")}
+            autoComplete="off"
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            onChange={(event) => update({ composerCloseSkill: sanitizeCloseTabSkill(event.target.value) })}
+          />
         </SettingsRow>
       </SettingsGroup>
 
