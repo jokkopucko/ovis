@@ -345,3 +345,15 @@ it("shows non-SSH timeout and permission errors on an SSH PC verbatim instead of
     await page.render(null);
   }
 });
+
+it("keeps a folded unreachable PC to its header line and its status dot", async () => {
+  await mount([local, sshPc({})]);
+  const fold = () => page.one<HTMLButtonElement>('[aria-label="PC HostHatch"] .machine-title').click();
+  const offLines = () => page.container.querySelectorAll(".machine-off");
+  expect([offLines().length, recheckButtons().length]).toEqual([1, 1]);
+  await act(async () => { fold(); });
+  expect([offLines().length, recheckButtons().length]).toEqual([0, 0]);
+  expect(page.one('[aria-label="PC HostHatch"] .machine-dot').getAttribute("title")).toBe("Could not reach this machine");
+  await act(async () => { fold(); });
+  expect([offLines().length, recheckButtons().length]).toEqual([1, 1]);
+});
